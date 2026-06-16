@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>急性期総合体制加算3 5月度進捗ダッシュボード</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --panel:#ffffff;
+      --ink:#152033;
+      --muted:#65758b;
+      --line:#d9e2ef;
+      --navy:#17365d;
+      --blue:#2d6cdf;
+      --cyan:#0ea5b7;
+      --green:#168a5b;
+      --amber:#d97706;
+      --red:#c2410c;
+      --pink:#be185d;
+      --purple:#6d28d9;
+      --gray:#64748b;
+      --shadow:0 14px 35px rgba(20,36,64,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(45,108,223,.13), transparent 28%),
+        radial-gradient(circle at 95% 15%, rgba(14,165,183,.13), transparent 30%),
+        var(--bg);
+      line-height:1.65;
+    }
+    .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 48px}
+    header{
+      background:linear-gradient(135deg,var(--navy),#245486 65%,#0f766e);
+      color:#fff;
+      border-radius:26px;
+      padding:30px 34px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    header:after{
+      content:"";
+      position:absolute;
+      right:-90px;top:-90px;
+      width:280px;height:280px;
+      border-radius:50%;
+      background:rgba(255,255,255,.12);
+    }
+    .eyebrow{font-size:13px;letter-spacing:.08em;opacity:.86;font-weight:700;text-transform:uppercase}
+    h1{font-size:clamp(28px,4vw,44px);line-height:1.14;margin:8px 0 12px;font-weight:900;letter-spacing:-.02em}
+    .lead{font-size:17px;max-width:900px;margin:0;color:rgba(255,255,255,.88)}
+    .status-strip{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+    .pill.danger{background:rgba(194,65,12,.95);border-color:rgba(255,255,255,.15)}
+    .pill.warn{background:rgba(217,119,6,.95);border-color:rgba(255,255,255,.15)}
+    .grid{display:grid;gap:18px;margin-top:20px}
+    .grid.kpi{grid-template-columns:repeat(4,1fr)}
+    .grid.two{grid-template-columns:1.15fr .85fr}
+    .grid.three{grid-template-columns:repeat(3,1fr)}
+    .card{
+      background:rgba(255,255,255,.96);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+    .card h2{font-size:22px;line-height:1.25;margin:0 0 14px;font-weight:900;color:#10213b}
+    .card h3{font-size:17px;line-height:1.35;margin:0 0 10px;font-weight:900;color:#10213b}
+    .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+    .kpi-card{min-height:170px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .kpi-card:after{content:"";position:absolute;right:-35px;bottom:-45px;width:120px;height:120px;border-radius:50%;background:rgba(45,108,223,.08)}
+    .label{font-weight:850;color:var(--muted);font-size:13px;letter-spacing:.02em}
+    .num{font-size:38px;font-weight:950;letter-spacing:-.04em;line-height:1;margin:10px 0 4px}
+    .num small{font-size:16px;color:var(--muted);font-weight:800;letter-spacing:0}
+    .danger-text{color:var(--red)}
+    .warn-text{color:var(--amber)}
+    .ok-text{color:var(--green)}
+    .blue-text{color:var(--blue)}
+    .meter{height:12px;background:#e8eef7;border-radius:999px;overflow:hidden;margin:12px 0 6px;position:relative}
+    .meter span{display:block;height:100%;border-radius:999px;background:var(--blue)}
+    .meter.warn span{background:var(--amber)}
+    .meter.danger span{background:var(--red)}
+    .meter.ok span{background:var(--green)}
+    .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+    .summary-box{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+    .mini{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfdff}
+    .mini strong{display:block;font-size:22px;line-height:1.1;margin-top:4px}
+    table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff}
+    th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+    th{background:#eff5fc;color:#26364d;text-align:left;font-size:12px;letter-spacing:.02em;font-weight:900;white-space:nowrap}
+    td.numcell,th.numcell{text-align:right;font-variant-numeric:tabular-nums}
+    tr:last-child td{border-bottom:none}
+    .status{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+    .status.ok{background:#e8f7ef;color:#116a45}
+    .status.ng{background:#fff0e7;color:#a33b0b}
+    .status.watch{background:#fff7df;color:#9a5b00}
+    .bar-list{display:grid;gap:12px}
+    .bar-row{display:grid;grid-template-columns:170px 1fr 78px;gap:10px;align-items:center;font-size:13px}
+    .bar-name{font-weight:850;color:#24364f;line-height:1.2}
+    .bar-track{height:14px;background:#e8eef7;border-radius:999px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:999px;background:var(--blue)}
+    .bar-fill.green{background:var(--green)}
+    .bar-fill.amber{background:var(--amber)}
+    .bar-fill.red{background:var(--red)}
+    .bar-fill.cyan{background:var(--cyan)}
+    .bar-fill.purple{background:var(--purple)}
+    .bar-val{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+    .insight{border-left:5px solid var(--blue);background:#f7fbff;border-radius:12px;padding:14px 15px;margin-top:12px;color:#24364f}
+    .insight.warn{border-left-color:var(--amber);background:#fffaf0}
+    .insight.danger{border-left-color:var(--red);background:#fff6f2}
+    .insight.green{border-left-color:var(--green);background:#f2fbf6}
+    .strategy{display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff;margin-bottom:14px}
+    .icon{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:white;font-weight:950;font-size:20px;background:var(--blue);box-shadow:0 8px 18px rgba(45,108,223,.2)}
+    .icon.green{background:var(--green)}
+    .icon.purple{background:var(--purple)}
+    .strategy p{margin:0;color:#34445b}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{font-size:12px;font-weight:850;padding:6px 9px;border-radius:999px;background:#eef4ff;color:#214274;border:1px solid #d9e6fb}
+    .callout{display:flex;gap:14px;align-items:flex-start;border:1px solid #f4c7a5;background:#fff7ed;border-radius:18px;padding:16px;margin-top:20px}
+    .callout .mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--red);color:#fff;font-weight:950;flex:0 0 auto}
+    .callout p{margin:0;color:#4b2b1a;font-weight:700}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    .step{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:900;font-size:13px;color:#213854;position:relative}
+    .step:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-weight:900;color:#8aa0bd}
+    .foot{margin-top:24px;color:var(--muted);font-size:12px;text-align:right}
+    .print-note{display:none}
+    @media(max-width:980px){
+      .grid.kpi,.grid.two,.grid.three{grid-template-columns:1fr}
+      .summary-box{grid-template-columns:1fr}
+      .flow{grid-template-columns:1fr}.step:after{display:none}
+      .bar-row{grid-template-columns:120px 1fr 58px}
+    }
+    @media print{
+      body{background:#fff}.wrap{max-width:none;padding:0}header,.card{box-shadow:none}.card{break-inside:avoid}.print-note{display:block}.no-print{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">May 2026 Progress Dashboard</div>
+      <h1>急性期総合体制加算3<br>5月度進捗ダッシュボード</h1>
+      <p class="lead">5月締め時点では未達。論点は「全身麻酔2,000件の土台条件」と「ア〜キの5項目目をどこで取り切るか」。短期は悪性腫瘍手術、並行して消化器・循環器・脳外の紹介導線を作る。</p>
+      <div class="status-strip">
+        <span class="pill danger">総合判定：未達</span>
+        <span class="pill warn">全身麻酔：▲31件ペース不足</span>
+        <span class="pill warn">ア〜キ：4/5項目クリア</span>
+        <span class="pill">重点：悪性腫瘍手術 月35件</span>
+      </div>
+    </header>
+
+    <section class="grid kpi">
+      <article class="card kpi-card">
+        <div>
+          <div class="label">全身麻酔手術：4〜5月累計</div>
+          <div class="num danger-text">303 <small>/ 334件</small></div>
+          <div class="meter danger"><span style="width:90.7%"></span></div>
+          <div class="meta"><span>進捗 90.7%</span><span>差 ▲31件</span></div>
+        </div>
+        <div class="sub">6月以降は月170件程度が必要</div>
+      </article>
+      <article class="card kpi-card">
+        <div>
+          <div class="label">ア〜キ項目クリア数</div>
+          <div class="num warn-text">4 <small>/ 5項目</small></div>
+          <div class="meter warn"><span style="width:80%"></span></div>
+          <div class="meta"><span>あと1項目</span><span>候補：悪性腫瘍</span></div>
+        </div>
+        <div class="sub">イ・ウ・エ・キは達成ペース</div>
+      </article>
+      <article class="card kpi-card">
+        <div>
+          <div class="label">悪性腫瘍手術：4〜5月累計</div>
+          <div class="num warn-text">57 <small>/ 67件</small></div>
+          <div class="meter warn"><span style="width:85.1%"></span></div>
+          <div class="meta"><span>進捗 85.1%</span><span>差 ▲10件</span></div>
+        </div>
+        <div class="sub">6月以降は月34〜35件が目安</div>
+      </article>
+      <article class="card kpi-card">
+        <div>
+          <div class="label">現行ペースの年間換算</div>
+          <div class="num danger-text">1,818 <small>/ 2,000件</small></div>
+          <div class="meter danger"><span style="width:90.9%"></span></div>
+          <div class="meta"><span>現状151.5件/月</span><span>不足 約182件</span></div>
+        </div>
+        <div class="sub">全麻は最優先で診療科別確認が必要</div>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>1. 全身麻酔2,000件：土台条件が未達ペース</h2>
+        <p class="sub">4月154件、5月149件。2か月累計303件で、目安334件に対して約31件不足。</p>
+        <div class="summary-box">
+          <div class="mini"><span class="label">4月実績</span><strong>154件</strong></div>
+          <div class="mini"><span class="label">5月実績</span><strong>149件</strong></div>
+          <div class="mini"><span class="label">6月以降必要</span><strong class="danger-text">月170件</strong></div>
+          <div class="mini"><span class="label">4〜5月平均</span><strong>151.5件/月</strong></div>
+        </div>
+        <div class="insight danger"><strong>判断：</strong>ア〜キ項目を5つ満たしても、全身麻酔2,000件に届かなければ加算3は危うい。診療科別に「どこで月18〜19件を上積みするか」の確認が必要。</div>
+      </article>
+
+      <article class="card">
+        <h2>2. ア〜キ項目：あと1項目</h2>
+        <p class="sub">現時点のクリアは4項目。最短ターゲットは悪性腫瘍手術。</p>
+        <div class="bar-list">
+          <div class="bar-row"><div class="bar-name">悪性腫瘍</div><div class="bar-track"><div class="bar-fill amber" style="width:85%"></div></div><div class="bar-val">57/67</div></div>
+          <div class="bar-row"><div class="bar-name">腹腔鏡・胸腔鏡</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-val">116/67</div></div>
+          <div class="bar-row"><div class="bar-name">心カテ</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-val">39/33</div></div>
+          <div class="bar-row"><div class="bar-name">心外・大血管</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-val">18/17</div></div>
+          <div class="bar-row"><div class="bar-name">消化管内視鏡</div><div class="bar-track"><div class="bar-fill red" style="width:65%"></div></div><div class="bar-val">65/100</div></div>
+          <div class="bar-row"><div class="bar-name">脳外</div><div class="bar-track"><div class="bar-fill red" style="width:0%"></div></div><div class="bar-val">0/8</div></div>
+          <div class="bar-row"><div class="bar-name">放射線治療</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-val">73/33</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>3. ア〜キ項目の進捗一覧</h2>
+      <p class="sub">2か月時点の期間目標に対する累計実績。5項目以上クリアが必要。</p>
+      <div style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>項目</th><th class="numcell">年間基準</th><th class="numcell">4月</th><th class="numcell">5月</th><th class="numcell">累計</th><th class="numcell">2か月目標</th><th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ア　悪性腫瘍手術</td><td class="numcell">400</td><td class="numcell">32</td><td class="numcell">25</td><td class="numcell">57</td><td class="numcell">67</td><td><span class="status ng">未達</span></td></tr>
+            <tr><td>イ　腹腔鏡・胸腔鏡手術</td><td class="numcell">400</td><td class="numcell">60</td><td class="numcell">56</td><td class="numcell">116</td><td class="numcell">67</td><td><span class="status ok">達成</span></td></tr>
+            <tr><td>ウ　心臓カテーテル手術</td><td class="numcell">200</td><td class="numcell">22</td><td class="numcell">17</td><td class="numcell">39</td><td class="numcell">33</td><td><span class="status ok">達成</span></td></tr>
+            <tr><td>エ　心臓・胸部大血管手術</td><td class="numcell">100</td><td class="numcell">9</td><td class="numcell">9</td><td class="numcell">18</td><td class="numcell">17</td><td><span class="status ok">達成</span></td></tr>
+            <tr><td>オ　消化管内視鏡手術</td><td class="numcell">600</td><td class="numcell">28</td><td class="numcell">37</td><td class="numcell">65</td><td class="numcell">100</td><td><span class="status ng">未達</span></td></tr>
+            <tr><td>カ　脳神経外科手術</td><td class="numcell">50</td><td class="numcell">0</td><td class="numcell">0</td><td class="numcell">0</td><td class="numcell">8</td><td><span class="status ng">未達</span></td></tr>
+            <tr><td>キ　放射線治療</td><td class="numcell">200症例</td><td class="numcell">37</td><td class="numcell">36</td><td class="numcell">73</td><td class="numcell">33</td><td><span class="status ok">達成</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="card">
+        <h2>4. 悪性腫瘍手術：5項目目の最短候補</h2>
+        <p class="sub">4月32件、5月25件。累計57件で、期間目標67件に対し▲10件。</p>
+        <div class="summary-box">
+          <div class="mini"><span class="label">4月</span><strong>32件</strong></div>
+          <div class="mini"><span class="label">5月</span><strong class="warn-text">25件</strong></div>
+          <div class="mini"><span class="label">累計差</span><strong class="danger-text">▲10件</strong></div>
+          <div class="mini"><span class="label">必要ペース</span><strong>月34〜35件</strong></div>
+        </div>
+        <div class="insight green"><strong>読み：</strong>消化器・肝胆膵系は5月に増加。悪性腫瘍全体の減少は、乳腺・呼吸器・頭頸部の落ち込みが主因。</div>
+      </article>
+      <article class="card">
+        <h2>5. 悪性腫瘍：領域別内訳</h2>
+        <p class="sub">4〜5月累計。括弧内は4月→5月の増減。</p>
+        <div class="bar-list">
+          <div class="bar-row"><div class="bar-name">消化器・肝胆膵</div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-val">19（+5）</div></div>
+          <div class="bar-row"><div class="bar-name">泌尿器</div><div class="bar-track"><div class="bar-fill blue" style="width:79%"></div></div><div class="bar-val">15（-1）</div></div>
+          <div class="bar-row"><div class="bar-name">乳腺</div><div class="bar-track"><div class="bar-fill red" style="width:47%"></div></div><div class="bar-val">9（-5）</div></div>
+          <div class="bar-row"><div class="bar-name">婦人科</div><div class="bar-track"><div class="bar-fill purple" style="width:37%"></div></div><div class="bar-val">7（-1）</div></div>
+          <div class="bar-row"><div class="bar-name">呼吸器・縦隔</div><div class="bar-track"><div class="bar-fill amber" style="width:26%"></div></div><div class="bar-val">5（-3）</div></div>
+          <div class="bar-row"><div class="bar-name">頭頸部・甲状腺</div><div class="bar-track"><div class="bar-fill red" style="width:11%"></div></div><div class="bar-val">2（-2）</div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>6. 悪性腫瘍手術：主な術式別内訳</h2>
+      <p class="sub">4〜5月累計。消化器の伸びを維持しつつ、乳腺・呼吸器・頭頸部の予定症例確認が必要。</p>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>術式</th><th class="numcell">4月</th><th class="numcell">5月</th><th class="numcell">累計</th></tr></thead>
+          <tbody>
+            <tr><td>膀胱悪性腫瘍手術：経尿道的手術</td><td class="numcell">5</td><td class="numcell">3</td><td class="numcell">8</td></tr>
+            <tr><td>腹腔鏡下結腸悪性腫瘍切除術</td><td class="numcell">2</td><td class="numcell">5</td><td class="numcell">7</td></tr>
+            <tr><td>乳腺悪性腫瘍手術：乳房部分切除・郭清なし</td><td class="numcell">5</td><td class="numcell">1</td><td class="numcell">6</td></tr>
+            <tr><td>子宮悪性腫瘍手術</td><td class="numcell">3</td><td class="numcell">3</td><td class="numcell">6</td></tr>
+            <tr><td>腹腔鏡下前立腺悪性腫瘍手術</td><td class="numcell">3</td><td class="numcell">2</td><td class="numcell">5</td></tr>
+            <tr><td>早期悪性腫瘍大腸粘膜下層剥離術</td><td class="numcell">1</td><td class="numcell">3</td><td class="numcell">4</td></tr>
+            <tr><td>腹腔鏡下直腸切除・切断術：ロボット支援含む</td><td class="numcell">2</td><td class="numcell">1</td><td class="numcell">3</td></tr>
+            <tr><td>胸腔鏡下肺悪性腫瘍手術：部分切除</td><td class="numcell">2</td><td class="numcell">0</td><td class="numcell">2</td></tr>
+            <tr><td>胃・十二指腸早期悪性腫瘍ESD</td><td class="numcell">0</td><td class="numcell">2</td><td class="numcell">2</td></tr>
+            <tr><td>その他：各1件の術式</td><td class="numcell">11</td><td class="numcell">5</td><td class="numcell">16</td></tr>
+            <tr><td><strong>合計</strong></td><td class="numcell"><strong>32</strong></td><td class="numcell"><strong>25</strong></td><td class="numcell"><strong>57</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>7. 今後の打ち手：3本柱</h2>
+      <p class="sub">活動量ではなく、紹介導線から加算対象実績までの接続を管理する。</p>
+
+      <div class="strategy">
+        <div class="icon green">消</div>
+        <div>
+          <h3>消化器：検診導線をつくる</h3>
+          <p>うるま市版検診キャラバンを具体化し、その前段として出前講座を実施。便潜血陽性者を精査内視鏡、内視鏡治療、外科手術につなげる。</p>
+          <div class="flow"><div class="step">出前講座</div><div class="step">検診・便潜血</div><div class="step">精査内視鏡</div><div class="step">治療・手術</div></div>
+          <div class="chips"><span class="chip">悪性腫瘍手術</span><span class="chip">消化管内視鏡手術</span><span class="chip">腹腔鏡手術</span></div>
+        </div>
+      </div>
+
+      <div class="strategy">
+        <div class="icon">循</div>
+        <div>
+          <h3>循環器・心外：相談導線を定着・横展開する</h3>
+          <p>すながわ内科での循環器コンサルタント提案を定着させ、他施設へ横展開。心電図異常、心雑音、心不全、AF、弁膜症を専門外来・専門治療へつなげる。</p>
+          <div class="flow"><div class="step">コンサル相談</div><div class="step">専門外来</div><div class="step">検査・適応判断</div><div class="step">心カテ・TAVI・LAA</div></div>
+          <div class="chips"><span class="chip">心雑音外来</span><span class="chip">心電図異常外来</span><span class="chip">肥満症外来</span></div>
+        </div>
+      </div>
+
+      <div class="strategy">
+        <div class="icon purple">脳</div>
+        <div>
+          <h3>脳神経外科：救急・紹介・転院導線を再構築する</h3>
+          <p>うるま市消防、北部地区医師会病院、県立北部、中部地区医師会理事会、脳神経内科標榜クリニック、沖縄リハビリテーションセンター病院へ働きかける。</p>
+          <div class="chips"><span class="chip">うるま市消防</span><span class="chip">北部地区医師会病院</span><span class="chip">県立北部</span><span class="chip">かなさん内科</span><span class="chip">いしはら内科</span><span class="chip">登川脳神経内科</span><span class="chip">東部クリニック</span><span class="chip">沖縄リハビリテーションセンター病院</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid three">
+      <article class="card">
+        <h2>消化器KPI</h2>
+        <ul>
+          <li>出前講座の実施件数</li>
+          <li>便潜血陽性者の紹介件数</li>
+          <li>精査内視鏡件数</li>
+          <li>ESD/EMR件数</li>
+          <li>大腸癌・胃癌等の外科手術件数</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>循環器KPI</h2>
+        <ul>
+          <li>循環器コンサル相談件数</li>
+          <li>専門外来紹介件数</li>
+          <li>心カテ件数</li>
+          <li>心臓血管外科手術件数</li>
+          <li>TAVI、LAA等への接続件数</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>脳外KPI</h2>
+        <ul>
+          <li>消防・救急搬送相談件数</li>
+          <li>脳神経内科系CLからの紹介件数</li>
+          <li>北部圏域からの転院相談件数</li>
+          <li>入院件数</li>
+          <li>脳神経外科手術件数</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>8. 診療科部長会議で確認すること</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th style="width:70px">No.</th><th>確認論点</th><th>狙い</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>全身麻酔手術を6月以降、月170件程度まで戻せるか</td><td>土台条件の回復</td></tr>
+            <tr><td>2</td><td>4月154件、5月149件にとどまった要因は何か</td><td>診療科別ボトルネック特定</td></tr>
+            <tr><td>3</td><td>悪性腫瘍手術を月34〜35件で管理できるか</td><td>5項目目の確保</td></tr>
+            <tr><td>4</td><td>乳腺、呼吸器・縦隔、頭頸部の減少は一過性か</td><td>減少要因の切り分け</td></tr>
+            <tr><td>5</td><td>うるま市版検診キャラバンと出前講座をどう具体化するか</td><td>消化器導線の実装</td></tr>
+            <tr><td>6</td><td>すながわ内科の循環器コンサルをどう横展開するか</td><td>心疾患導線の拡大</td></tr>
+            <tr><td>7</td><td>脳外の消防・北部・医師会・CL・回復期病院への働きかけをどう進めるか</td><td>新体制を症例化</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <div class="mark">!</div>
+        <p>会議では「活動しました」では弱い。どの活動が、どの診療科の、どの加算項目の、何件増に効くのかまで確認する。</p>
+      </div>
+    </section>
+
+    <div class="foot">作成日：2026年6月｜データ範囲：2026年4月〜5月締め｜急性期総合体制加算3 進捗管理</div>
+  </div>
+</body>
+</html>
